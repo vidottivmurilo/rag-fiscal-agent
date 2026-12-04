@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     worker_visibility_timeout: int = 30
     worker_max_receive_count: int = 3
 
+    # Reranking CrossEncoder (Dia 5)
+    rerank_enabled: bool = True
+    rerank_model: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+    rerank_candidate_pool: int = 20
+    rerank_fallback_to_rrf: bool = False
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
