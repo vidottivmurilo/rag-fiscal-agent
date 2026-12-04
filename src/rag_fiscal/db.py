@@ -8,14 +8,14 @@ from rag_fiscal.config import settings
 
 @dataclass(slots=True)
 class SearchResult:
-    """Resultado de uma busca vetorial no pgvector."""
+    """Resultado de uma busca (vetorial, lexical ou híbrida) no PostgreSQL."""
 
     chunk_id: int
     source: str
     title: str
     chunk_index: int
     content: str
-    similarity: float
+    score: float
 
 
 def get_connection() -> psycopg.Connection:
@@ -89,9 +89,9 @@ def upsert_document_chunks(
 def vector_search(
     conn: psycopg.Connection,
     query_embedding: list[float],
-    limit: int = 5,
+    limit: int = 10,
 ) -> list[SearchResult]:
-    """Busca os chunks mais próximos por similaridade de cosseno (`1 - (embedding <=> query)`)."""
+    """Busca chunks mais próximos por similaridade de cosseno (`1 - (embedding <=> query)`)."""
     with conn.cursor() as cur:
         cur.execute(
             """
@@ -118,7 +118,50 @@ def vector_search(
             title=str(r[2]),
             chunk_index=int(r[3]),
             content=str(r[4]),
-            similarity=float(r[5]),
+            score=float(r[5]),
+        )
+        for r in rows
+    ]
+
+
+def lexical_search(
+    conn: psycopg.Connection,
+    query_text: str,
+    limit: int = 10,
+) -> list[SearchResult]:
+    """Busca lexical usando índice GIN (`tsvector` em português) e `ts_rank_cd`."""
+    cleaned = query_text.strip()
+    if not cleaned:
+        return []
+
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT
+                c.id,
+                d.source,
+                d.title,
+                c.chunk_index,
+                c.content,
+                ts_rank_cd(c.tsv, websearch_to_tsquery('portuguese', %s)) AS rank_score
+            FROM document_chunks c
+            JOIN documents d ON d.id = c.document_id
+            WHERE c.tsv @@ websearch_to_tsquery('portuguese', %s)
+            ORDER BY rank_score DESC
+            LIMIT %s
+            """,
+            (cleaned, cleaned, limit),
+        )
+        rows = cur.fetchall()
+
+    return [
+        SearchResult(
+            chunk_id=int(r[0]),
+            source=str(r[1]),
+            title=str(r[2]),
+            chunk_index=int(r[3]),
+            content=str(r[4]),
+            score=float(r[5]),
         )
         for r in rows
     ]
