@@ -17,6 +17,7 @@ dependencies = [
     "sentence-transformers>=3.0.0",
     "mcp>=1.2.0",
     "langchain-core>=0.3.0",
+    "deepeval>=2.0.0",
 ]
 
 [dependency-groups]
@@ -28,6 +29,11 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+addopts = "-m 'not evals'"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "evals: suíte de avaliação end-to-end com Ollama local e DeepEval",
+]
 
 [tool.ruff]
 line-length = 100
