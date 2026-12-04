@@ -11,6 +11,17 @@ class Settings(BaseSettings):
     chunk_size: int = 600
     chunk_overlap: int = 100
 
+    # AWS / LocalStack (Dia 2)
+    aws_endpoint_url: str = "http://localhost:4566"
+    aws_region: str = "us-east-1"
+    aws_access_key_id: str = "test"
+    aws_secret_access_key: str = "test"
+    s3_bucket_name: str = "rag-fiscal-documents"
+    sqs_queue_name: str = "rag-fiscal-ingest-queue"
+    sqs_dlq_name: str = "rag-fiscal-ingest-dlq"
+    aws_secret_name: str = "rag-fiscal/config"
+    use_secrets_manager: bool = False
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
