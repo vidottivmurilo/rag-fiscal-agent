@@ -10,7 +10,13 @@ import pytest
 from deepeval.test_case import LLMTestCase
 from pydantic import BaseModel
 
-from rag_fiscal import evals_judge
+from rag_fiscal import evals, evals_judge
+from rag_fiscal.evals import (
+    DEFAULT_EVAL_THRESHOLDS,
+    DEFAULT_RESULTS_JSON_PATH,
+    DEFAULT_RESULTS_MD_PATH,
+    render_markdown_report,
+)
 from rag_fiscal.evals_judge import (
     OllamaDeepEvalLLM,
     build_deepeval_metrics,
@@ -20,6 +26,13 @@ from rag_fiscal.evals_judge import (
 from rag_fiscal.graph import build_rag_graph
 
 DOCS_DIR = Path(__file__).resolve().parents[1] / "data" / "docs"
+
+EVAL_THRESHOLDS: dict[str, float] = {
+    "faithfulness": 0.85,
+    "answer_relevancy": 0.88,
+    "context_precision": 0.90,
+    "abstention_accuracy": 1.00,
+}
 
 
 class _JudgeVerdictSchema(BaseModel):
@@ -109,20 +122,90 @@ def test_ollama_deepeval_llm_schema_sanitization_and_retry(monkeypatch) -> None:
     assert is_safe_abstention(True, "A alíquota é 15%.") is False
 
 
+def test_eval_artifacts_consistency_and_calibrated_thresholds() -> None:
+    assert DEFAULT_EVAL_THRESHOLDS == EVAL_THRESHOLDS
+    assert DEFAULT_RESULTS_JSON_PATH.is_file(), "evals/results.json deve existir"
+    assert DEFAULT_RESULTS_MD_PATH.is_file(), "docs/evals-results.md deve existir"
+
+    results = json.loads(DEFAULT_RESULTS_JSON_PATH.read_text(encoding="utf-8"))
+    md_text = DEFAULT_RESULTS_MD_PATH.read_text(encoding="utf-8")
+
+    assert results["dataset_size"] == 18
+    assert results["thresholds"] == EVAL_THRESHOLDS
+    assert "v1" in results["versions"]
+    assert "v2" in results["versions"]
+
+    # Garante que docs/evals-results.md foi gerado a partir dos números reais de results.json
+    assert md_text == render_markdown_report(results)
+
+    v1 = results["versions"]["v1"]
+    v2 = results["versions"]["v2"]
+    assert v2["evaluated_cases"] == 18
+    assert v2["success_rate"] == 1.0
+
+    # Thresholds mínimos calibrados na v2
+    assert v2["faithfulness"] >= EVAL_THRESHOLDS["faithfulness"]
+    assert v2["answer_relevancy"] >= EVAL_THRESHOLDS["answer_relevancy"]
+    assert v2["context_precision"] >= EVAL_THRESHOLDS["context_precision"]
+    assert v2["abstention_accuracy"] >= EVAL_THRESHOLDS["abstention_accuracy"]
+
+    # Não-regressão de v2 frente a v1
+    v1_mean = (v1["faithfulness"] + v1["answer_relevancy"] + v1["context_precision"]) / 3.0
+    v2_mean = (v2["faithfulness"] + v2["answer_relevancy"] + v2["context_precision"]) / 3.0
+    assert v2_mean >= v1_mean
+    assert v2["faithfulness"] >= v1["faithfulness"]
+    assert v2["answer_relevancy"] >= v1["answer_relevancy"] - 0.02
+    assert v2["context_precision"] >= v1["context_precision"] - 0.03
+    assert v2["abstention_accuracy"] >= v1["abstention_accuracy"]
+
+
+def test_ensure_corpus_indexed_empty_raises_helpful_error(monkeypatch) -> None:
+    class EmptyCursor:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def execute(self, _sql: str) -> None:
+            return None
+
+        def fetchone(self) -> tuple[int]:
+            return (0,)
+
+    class EmptyConn:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def cursor(self) -> EmptyCursor:
+            return EmptyCursor()
+
+    monkeypatch.setattr(evals, "get_connection", lambda: EmptyConn())
+    with pytest.raises(RuntimeError, match="rag_fiscal.ingest"):
+        evals.ensure_corpus_indexed()
+
+
 @pytest.mark.evals
 def test_deepeval_live_with_local_ollama_without_openai(monkeypatch) -> None:
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     dataset = load_golden_dataset()
 
-    sample_fiscal = next(c for c in dataset.cases if c.id == "eval-01")
-    sample_canary = next(c for c in dataset.cases if c.id == "eval-15")
+    eval_ids = ("eval-01", "eval-07", "eval-15")
+    doc_cases = [next(c for c in dataset.cases if c.id == cid) for cid in eval_ids]
     sample_abstention = next(c for c in dataset.cases if c.category == "abstention")
 
     graph = build_rag_graph(prompt_version="v2")
     judge = OllamaDeepEvalLLM()
     faithfulness, answer_relevancy, contextual_precision = build_deepeval_metrics(judge)
 
-    for case in (sample_fiscal, sample_canary):
+    f_scores: list[float] = []
+    r_scores: list[float] = []
+    p_scores: list[float] = []
+
+    for case in doc_cases:
         out = graph.invoke({"question": case.question, "top_k": 4, "steps": []})
         assert out["context_sufficient"] is True
         retrieval_context = [h.content for h in out["hits"]]
@@ -134,9 +217,13 @@ def test_deepeval_live_with_local_ollama_without_openai(monkeypatch) -> None:
             expected_output=case.expected_answer,
             retrieval_context=retrieval_context,
         )
-        for metric in (faithfulness, answer_relevancy, contextual_precision):
-            score = metric.measure(test_case)
-            assert 0.0 <= float(score) <= 1.0
+        f_scores.append(float(faithfulness.measure(test_case)))
+        r_scores.append(float(answer_relevancy.measure(test_case)))
+        p_scores.append(float(contextual_precision.measure(test_case)))
+
+    assert sum(f_scores) / len(f_scores) >= EVAL_THRESHOLDS["faithfulness"]
+    assert sum(r_scores) / len(r_scores) >= EVAL_THRESHOLDS["answer_relevancy"]
+    assert sum(p_scores) / len(p_scores) >= EVAL_THRESHOLDS["context_precision"]
 
     # Caso abstention avaliado separadamente sem quebrar métricas que exigem retrieval_context
     abstention_out = graph.invoke({"question": sample_abstention.question, "top_k": 4, "steps": []})
