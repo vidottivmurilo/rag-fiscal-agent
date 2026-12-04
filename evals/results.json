@@ -1,0 +1,802 @@
+{
+  "generated_at": "2026-12-04T21:56:09Z",
+  "dataset_size": 18,
+  "models": {
+    "chat": "qwen3:8b",
+    "embed": "bge-m3:latest",
+    "rerank": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "judge": "qwen3:8b"
+  },
+  "thresholds": {
+    "faithfulness": 0.85,
+    "answer_relevancy": 0.88,
+    "context_precision": 0.9,
+    "abstention_accuracy": 1.0
+  },
+  "versions": {
+    "v1": {
+      "faithfulness": 0.8976,
+      "answer_relevancy": 0.9812,
+      "context_precision": 0.9896,
+      "abstention_accuracy": 0.0,
+      "latency_p50_ms": 30076.99,
+      "latency_p95_ms": 40244.4,
+      "evaluated_cases": 18,
+      "total_cases": 18,
+      "success_rate": 1.0,
+      "by_category": {
+        "fiscal": {
+          "count": 12,
+          "faithfulness": 0.8912,
+          "answer_relevancy": 0.975,
+          "context_precision": 0.9861
+        },
+        "canary": {
+          "count": 4,
+          "faithfulness": 0.9167,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0
+        },
+        "abstention": {
+          "count": 2,
+          "abstention_accuracy": 0.0
+        }
+      },
+      "cases": [
+        {
+          "id": "eval-01",
+          "category": "fiscal",
+          "question": "Qual a diferença entre CFOP 5102 e CFOP 5405 nas vendas internas de mercadorias?",
+          "answer": "A diferença entre o **CFOP 5102** e o **CFOP 5405** nas vendas internas de mercadorias está na natureza da operação e no tratamento do ICMS, especialmente em relação ao regime de **Substituição Tributária (ICMS-ST)**.\n\n### **CFOP 5102 – Venda de Mercadoria Adquirida de Terceiros (Operação Interna)**\n- **Natureza da Operação**: Venda de mercadoria adquirida de terceiros para industrialização ou comercialização.\n- **Localização do Destinatário**: Mesmo Estado (UF) do emitente.\n- **Regime de ICMS-ST**: A mercadoria **não está sujeita** ao regime de Substituição Tributária.\n- **Aplicação**: Utilizado quando o ICMS é cobrado normalmente, sem antecipação ou substituição tributária.\n- **CSOSN**: Geralmente associado ao **CSOSN 400** ou **CSOSN 500**, dependendo da natureza da operação.\n\n### **CFOP 5405 – Venda de Mercadoria Adquirida de Terceiros (Operação Interna com Substituição Tributária)**\n- **Natureza da Operação**: Venda de mercadoria adquirida de terceiros, **já sujeita ao regime de Substituição Tributária**.\n- **Localização do Destinatário**: Mesmo Estado (UF) do emitente.\n- **Regime de ICMS-ST**: A mercadoria **já teve o ICMS retido anteriormente** por Substituição Tributária.\n- **Aplicação**: Utilizado **apenas quando a operação foi anteriormente tributada por Substituição Tributária**, evitando a bitributação de ICMS.\n- **CSOSN**: Deve ser combinado com o **CSOSN 500**, pois o ICMS já foi cobrado anteriormente.\n\n### **Diferença Principal**\n- O **CFOP 5102** é utilizado para operações **não sujeitas** à Substituição Tributária.\n- O **CFOP 5405** é utilizado para operações **já sujeitas** à Substituição Tributária, evitando o pagamento duplo de ICMS.\n\n### **Consequências da Escolha Incorreta**\n- A escolha equivocada entre **CFOP 5102** e **CFOP 5405** pode gerar **bitributação de ICMS** na apuração do **Simples Nacional**, conforme mencionado no **PGDAS-D**.\n\nFontes:\n- [01_cfop_venda_mercadorias.md#0] (CFOP 5102 e 6102 - Venda de Mercadoria Adquirida de Terceiros)\n- [01_cfop_venda_mercadorias.md#2] (CFOP 5102 e 6102 - Venda de Mercadoria Adquirida de Terceiros)\n- [02_simples_nacional_csosn.md#1] (Simples Nacional - CSOSN e Segregação de Receitas no PGDAS-D)",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 60971.97,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-02",
+          "category": "fiscal",
+          "question": "Quando se aplica o CFOP 6102 e o que deve ser observado quando o destinatário é consumidor final não contribuinte?",
+          "answer": "O **CFOP 6102** é aplicado em **operações interestaduais** de **venda de mercadoria adquirida de terceiros**, ou seja, quando o emitente está em um Estado (UF) e o destinatário está em outro Estado (UF) diferente. Esse CFOP é utilizado quando a mercadoria **não está sujeita ao regime de Substituição Tributária (ICMS-ST)**.\n\n### O que deve ser observado quando o destinatário é **consumidor final não contribuinte**?\n\nNesse caso, é necessário **recolher o DIFAL (Diferencial de Alíquota do ICMS)**, conforme previsto na **EC 87/2015**. O DIFAL é calculado com base na diferença entre a alíquota do ICMS do Estado de origem (emitente) e a alíquota do ICMS do Estado de destino (destinatário). Esse valor é recolhido pelo emitente e deve ser informado na **Nota Fiscal Eletrônica (NF-e)** ou **Nota Fiscal de Consumidor Eletrônica (NFC-e)**.\n\n### Resumo:\n- **CFOP 6102** é aplicado em **vendas interestaduais** de mercadoria adquirida de terceiros.\n- Quando o destinatário for **consumidor final não contribuinte**, deve-se **recolher o DIFAL** conforme a **EC 87/2015**.\n\nFontes:\n- [01_cfop_venda_mercadorias.md#1] (CFOP 5102 e 6102 - Venda de Mercadoria Adquirida de Terceiros)\n- [01_cfop_venda_mercadorias.md#2] (CFOP 5102 e 6102 - Venda de Mercadoria Adquirida de Terceiros)",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 31065.55,
+          "faithfulness": 0.8571,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-03",
+          "category": "fiscal",
+          "question": "Qual a diferença entre CSOSN 101 e CSOSN 500 no Simples Nacional e como o CSOSN 500 impacta o PGDAS-D?",
+          "answer": "A diferença entre os **CSOSN 101** e **CSOSN 500** no Simples Nacional está na forma como o ICMS é tributado e na possibilidade de crédito fiscal:\n\n### **CSOSN 101**\n- **Tributada pelo Simples Nacional com permissão de crédito de ICMS**.\n- É utilizado quando o destinatário da operação é um **contribuinte do Regime Normal** (não optante pelo Simples Nacional), que poderá aproveitar o crédito do ICMS.\n- A alíquota do ICMS é aplicada sobre o valor da operação, e o contribuinte pode reter o crédito em sua própria apuração.\n\n### **CSOSN 500**\n- **ICMS cobrado anteriormente por Substituição Tributária (substituído) ou por antecipação**.\n- Não há permissão de crédito de ICMS, pois o tributo já foi retido anteriormente por outro contribuinte (como no caso da substituição tributária).\n- O CSOSN 500 **deve ser combinado com o CFOP 5405** para evitar o pagamento duplicado de ICMS dentro da guia DAS.\n\n---\n\n### **Impacto do CSOSN 500 no PGDAS-D**\nNo **PGDAS-D** (apuração mensal do Simples Nacional), as receitas com **CSOSN 500** devem ser **segregadas** como **\"Sujeitas à Substituição Tributária de ICMS\"**, o que **zerará a parcela do ICMS** dentro da alíquota efetiva do **Anexo I** do Simples Nacional.\n\nIsso significa que, ao ser segregada, a receita com CSOSN 500 **não contribui para a base de cálculo do ICMS** no Simples Nacional, evitando a bitributação e garantindo a correta apuração do tributo.\n\n### **Fontes:**\n- [02_simples_nacional_csosn.md#0](#0)\n- [02_simples_nacional_csosn.md#2](#2)",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 33452.84,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7,
+          "context_precision": 0.9167,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-04",
+          "category": "fiscal",
+          "question": "Qual o prazo padrão para cancelamento de NF-e modelo 55 e o que a Carta de Correção Eletrônica (CC-e) não pode alterar?",
+          "answer": "O prazo padrão para cancelamento de NF-e modelo 55, conforme estabelecido no documento, é de **até 24 horas após a autorização de uso**, desde que não tenha ocorrido a circulação da mercadoria nem o registro de Ciência/Confirmação da Operação pelo destinatário.\n\nA **Carta de Correção Eletrônica (CC-e)** **não pode alterar** os seguintes dados:\n\n1. O valor total da operação, base de cálculo, alíquota ou valor do imposto;\n2. Dados cadastrais que impliquem mudança do remetente ou do destinatário;\n3. A data de emissão ou de saída da mercadoria.\n\nEssas limitações são estabelecidas no contexto da NF-e modelo 55, conforme descrito nos documentos fornecidos.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 26720.9,
+          "faithfulness": 0.6667,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-05",
+          "category": "fiscal",
+          "question": "Quais as alíquotas mínima e máxima do ISS pela LC 116/2003 e em quais serviços do art. 3º o imposto é devido no local do tomador?",
+          "answer": "De acordo com a Lei Complementar 116/2003, o **Imposto sobre Serviços (ISS)** possui as seguintes alíquotas:\n\n- **Alíquota mínima**: 2%  \n- **Alíquota máxima**: 5%  \n\nEssas alíquotas são aplicáveis aos serviços de qualquer natureza, sendo de competência municipal.\n\n### Serviços em que o ISS é devido no local da prestação (tomador), conforme o **Art. 3º da LC 116/2003**:\n\n- **Construção civil** (itens 7.02 e 7.05)  \n- **Vigilância** (item 11.02)  \n- **Limpeza** (item 7.10)  \n- **Cessão de andaimes**  \n\nNesses casos, o **tomador do serviço** é responsável pela **retenção do ISS na fonte**, recolhendo-o ao município competente e pagando ao prestador o valor líquido do imposto.  \n\nFonte: [04_retencao_iss_lc116.md#0](04_retencao_iss_lc116.md#0) e [04_retencao_iss_lc116.md#1](04_retencao_iss_lc116.md#1).",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 29088.43,
+          "faithfulness": 0.5,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-06",
+          "category": "fiscal",
+          "question": "Quais são as alíquotas e regras de dispensa do IRRF (DARF 1708) e da CSRF (DARF 5952) em serviços PJ?",
+          "answer": "As alíquotas e regras de dispensa do IRRF (DARF 1708) e da CSRF (DARF 5352) em serviços prestados por pessoa jurídica (PJ) são as seguintes:\n\n### **IRRF (DARF 1708)**\n- **Alíquota de 1,5%**: Aplica-se a **serviços profissionais regulamentados**, como engenharia, TI, consultoria, contabilidade e advocacia (art. 714 do RIR/2018).\n- **Alíquota de 1,0%**: Aplica-se a **serviços de limpeza, conservação, segurança e locação de mão de obra**.\n- **Dispensa de retenção**: Se o valor do IRRF calculado na nota for **igual ou inferior a R$ 10,00**, a retenção é dispensada (art. 67 da Lei 9.430/1996).\n\n### **CSRF (DARF 5952)**\n- **Alíquota de 4,65%**: Composta por **PIS (0,65%) + COFINS (3,00%) + CSLL (1,00%)**.\n- **Aplicação**: A retenção se aplica a **pagamentos acima de R$ 215,05**, que gera retenção superior a R$ 10,00, conforme a Lei 13.137/2015.\n- **Dispensa para empresas optantes pelo Simples Nacional**: Essas empresas são dispensadas da retenção de IRRF e CSRF, desde que apresentem a **declaração de optante**.\n\n### **Resumo**\n| Tipo de Retenção | Alíquota | Aplicação | Regra de Dispensa |\n|------------------|---------|-----------|-------------------|\n| **IRRF (DARF 1708)** | 1,5% ou 1,0% | Serviços profissionais regulamentados ou de limpeza, conservação, segurança e locação de mão de obra | IRRF ≤ R$ 10,00 (art. 67 da Lei 9.430/1996) |\n| **CSRF (DARF 5952)** | 4,65% | Pagamentos acima de R$ 215,05 | Empresas optantes pelo Simples Nacional com declaração de optante |\n\nFontes:\n- Lei 9.430/1996 (art. 67)\n- Lei 13.137/2015\n- RIR/2018 (art. 714)",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 35323.03,
+          "faithfulness": 0.9,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-07",
+          "category": "fiscal",
+          "question": "Calcule as retenções federais de IRRF e CSRF para um serviço profissional de consultoria no valor de R$ 10.000,00 prestado por empresa não optante pelo Simples.",
+          "answer": "Para o serviço profissional de consultoria no valor de R$ 10.000,00 prestado por uma empresa **não optante pelo Simples Nacional**, as retenções federais de IRRF e CSRF são calculadas da seguinte forma:\n\n### 1. **IRRF (Imposto de Renda Retido na Fonte)**\n- **Alíquota aplicável**: 1,5% (para serviços profissionais regulamentados, conforme art. 714 do RIR/2018).\n- **Valor da retenção**:  \n  $ 10.000,00 \\times 1,5\\% = R\\$ 150,00 $\n- **Código DARF**: 1708\n- **Dispensa de retenção**: Não se aplica, pois o valor da retenção (R$ 150,00) é superior a R$ 10,00.\n\n### 2. **CSRF (Contribuições Sociais Retidas na Fonte)**\n- **Alíquota aplicável**: 4,65% (PIS 0,65% + COFINS 3,00% + CSLL 1,00%).\n- **Valor da retenção**:  \n  $ 10.000,00 \\times 4,65\\% = R\\$ 465,00 $\n- **Código DARF**: 5952\n- **Dispensa de retenção**: Não se aplica, pois o valor da retenção (R$ 465,00) é superior a R$ 10,00.\n\n### 3. **Total das retenções federais**\n- **Total de retenções federais**:  \n  $ R\\$ 150,00 + R\\$ 465,00 = R\\$ 615,00 $\n\n### 4. **Valor líquido após as retenções federais**\n- **Valor líquido**:  \n  $ R\\$ 10.000,00 - R\\$ 615,00 = R\\$ 9.385,00 $\n\n### Resumo:\n- **IRRF**: R$ 150,00 (alíquota 1,5%, código DARF 1708)\n- **CSRF**: R$ 465,00 (alíquota 4,65%, código DARF 5952)\n- **Total de retenções federais**: R$ 615,00\n- **Valor líquido após retenções federais**: R$ 9.385,00\n\nFontes:\n- [05_retencao_irrf_csrf.md#0](#0) – Retenção de IRRF e CSRF em Serviços PJ\n- [07_efd_reinf_dctfweb.md#0](#0) – EFD-Reinf e DCTFWeb – Prazos e Multas por Atraso (MAED)",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "tool_call",
+            "generate"
+          ],
+          "tool_used": "calcular_retencoes_pj",
+          "latency_ms": 36586.59,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-08",
+          "category": "fiscal",
+          "question": "Como diferem as alíquotas de PIS e COFINS nos regimes cumulativo e não cumulativo e como o Tema 69 do STF trata o ICMS?",
+          "answer": "As alíquotas de **PIS** e **COFINS** nos regimes **cumulativo** e **não cumulativo** diferem conforme o regime adotado, conforme detalhado abaixo:\n\n### **Regime Cumulativo (Lucro Presumido)**\n- **PIS**: Alíquota de **0,65%** sobre o faturamento bruto.\n- **COFINS**: Alíquota de **3,00%** sobre o faturamento bruto.\n- **Característica**: Não há direito ao aproveitamento de créditos sobre insumos ou mercadorias adquiridas. O imposto é acumulado ao longo da cadeia produtiva.\n\n### **Regime Não Cumulativo (Lucro Real)**\n- **PIS**: Alíquota de **1,65%** sobre o faturamento bruto.\n- **COFINS**: Alíquota de **7,60%** sobre o faturamento bruto.\n- **Característica**: Permite o aproveitamento de créditos sobre insumos essenciais/relevantes (conceito do STJ), energia elétrica, aluguéis pagos a pessoa jurídica e outros bens e serviços utilizados na atividade econômica. O regime é mais favorável ao contribuinte, pois permite o desconto de créditos.\n\n---\n\n### **Tratamento do ICMS no Tema 69 do STF**\nO **Tema 69 do STF** estabelece que o **ICMS destacado na nota fiscal de venda** **não compõe a base de cálculo do PIS e da COFINS**. Isso significa que o ICMS cobrado na venda não é considerado como parte do valor da base de cálculo desses impostos.\n\nAlém disso, no caso de **créditos na entrada**, o **ICMS também é excluído do valor de aquisição**, ou seja, não é considerado para fins de cálculo do PIS e da COFINS.\n\n---\n\n### **Fontes**\n- [06_pis_cofins_regimes.md#0](06_pis_cofins_regimes.md#0): Regime Cumulativo vs. Não Cumulativo.\n- [06_pis_cofins_regimes.md#2](06_pis_cofins_regimes.md#2): Exclusão do ICMS da base de cálculo (Tema 69 STF).\n- [09_reforma_tributaria_ibs_cbs.md#1](09_reforma_tributaria_ibs_cbs.md#1): Princípios do novo modelo tributário.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 33795.02,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-09",
+          "category": "fiscal",
+          "question": "Quais os prazos de entrega da EFD-Reinf e da DCTFWeb e qual a regra da multa MAED por atraso?",
+          "answer": "Os prazos de entrega da EFD-Reinf e da DCTFWeb, bem como a regra da multa por atraso (MAED), são os seguintes:\n\n### **Prazos de Entrega:**\n- **EFD-Reinf (série R-2000 e R-4000):**  \n  A entrega deve ser realizada até o **dia 15 do mês subsequente** ao mês em que os eventos ocorreram.  \n  *Observação:* Caso não haja expediente bancário no dia 15, o prazo é antecipado para o **dia útil anterior**, salvo exceções legais específicas.\n\n- **DCTFWeb:**  \n  A entrega deve ser realizada até o **dia 20 do mês subsequente** ao mês em que os débitos foram apurados.  \n  *Observação:* Caso não haja expediente bancário no dia 20, o prazo é antecipado para o **dia útil anterior**, salvo exceções legais específicas.\n\n### **Multa por Atraso na Entrega (MAED):**\n- A multa é calculada em **2% ao mês-calendário** sobre o montante dos tributos informados, com **limite de 20%** do valor total.  \n- A multa mínima é de **R$ 500,00** (ou **R$ 200,00** se houver movimento zero).  \n- Caso a entrega seja feita **antes do procedimento de ofício**, há uma **redução de 50%** na multa.\n\nFontes:  \n- [07_efd_reinf_dctfweb.md#0] (EFD-Reinf e DCTFWeb - Prazos e Multas por Atraso (MAED))  \n- [07_efd_reinf_dctfweb.md#2] (EFD-Reinf e DCTFWeb - Prazos e Multas por Atraso (MAED))  \n- [07_efd_reinf_dctfweb.md#1] (EFD-Reinf e DCTFWeb - Prazos e Multas por Atraso (MAED))",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 31526.15,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-10",
+          "category": "fiscal",
+          "question": "Qual a diferença entre NCM e CEST na NF-e e qual o risco de usar NCM genérico?",
+          "answer": "O **NCM (Nomenclatura Comum do Mercosul)** e o **CEST (Código Especificador da Substituição Tributária)** são dois códigos distintos utilizados na Nota Fiscal Eletrônica (NF-e), mas com funções diferentes e impactos diferentes na tributação.\n\n### Diferença entre NCM e CEST na NF-e:\n\n1. **NCM (Nomenclatura Comum do Mercosul)**:\n   - É um **código de 8 dígitos** baseado no Sistema Harmonizado (SH).\n   - É **obrigatório** em todos os itens da NF-e.\n   - Define **alíquotas de IPI**, **II** e **enquadramento em regimes monofásicos de PIS/COFINS**.\n   - É utilizado para **classificar a mercadoria** e determinar as regras de tributação aplicáveis.\n\n2. **CEST (Código Especificador da Substituição Tributária)**:\n   - É um **código de 7 dígitos** instituído pelo **Convênio ICMS 142/2018**.\n   - **Deve ser informado na NF-e** sempre que a mercadoria estiver listada nos **anexos do convênio**, mesmo que a operação não tenha retenção de ICMS-ST naquele Estado.\n   - É utilizado para **especificar a substituição tributária** e determinar a **alíquota de ICMS-ST** aplicável.\n\n### Risco de usar NCM genérico:\n\n- **Rejeição na SEFAZ**: O uso de um NCM genérico ou inexistente pode resultar em **rejeição da NF-e** (ex.: Rejeição 778 – Informado NCM inexistente).\n- **Aplicação errada de alíquotas**: Um NCM incorreto pode levar à **aplicação de alíquotas de IPI/ST incorretas**, resultando em **erros de tributação**.\n- **Glosa de créditos fiscais**: Em auditorias eletrônicas (SPED Fiscal / EFD ICMS-IPI), o uso de NCM genérico pode resultar em **glosa de créditos fiscais**, gerando **multas e juros**.\n- **Risco de autuação**: A utilização de NCM incorreto ou genérico pode ser considerada uma **infração fiscal**, levando a **autuação e penalidades**.\n\n### Conclusão:\n\nO **NCM** é essencial para a **classificação da mercadoria** e a **determinação das regras de tributação**, enquanto o **CEST** é utilizado para **especificar a substituição tributária**. O uso de **NCM genérico** pode gerar **rejeições, erros de tributação e riscos de autuação**, sendo, portanto, **crítico manter a classificação fiscal correta**.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 35915.0,
+          "faithfulness": 0.9375,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-11",
+          "category": "fiscal",
+          "question": "Quais tributos a Reforma Tributária (EC 132/2023 e LC 214/2025) substitui e como funciona o cronograma de 2026 a 2033?",
+          "answer": "A Reforma Tributária (EC 132/2023 e LC 214/2025) substitui gradualmente cinco tributos anteriores — **PIS, COFINS, IPI, ICMS e ISS** — pelo modelo de **IVA Dual**, composto por:\n\n- **CBS (Consumo Básico)**: tributo federal;\n- **IBS (Imposto sobre Bens e Serviços)**: tributo dos estados e municípios;\n- **Imposto Seletivo (IS)**: tributo complementar para setores específicos.\n\n### Cronograma de Transição (2026 a 2033)\n\n- **2026**: Ano-teste com alíquota simbólica de **0,9% (CBS)** e **0,1% (IBS)**, compensáveis com PIS/COFINS.\n- **2027**: Entrada plena da **CBS** e extinção do **PIS/COFINS**; início do **Imposto Seletivo (IS)**.\n- **2029 a 2032**: Redução gradual do **ICMS** e do **ISS**, com aumento proporcional do **IBS**.\n- **2033**: Vigência integral do novo sistema, com a implementação completa do modelo de **IVA Dual** (CBS, IBS e IS).\n\n### Principais Características do Novo Modelo\n\n- **Não cumulatividade plena**: Crédito amplo financeiro sobre aquisições de bens e serviços ligados à atividade econômica, condicionado ao efetivo recolhimento (split payment).\n- **Tributação no destino**: O imposto passa a pertencer ao local de consumo, eliminando a guerra fiscal na origem.\n- **Alíquota padrão e reduções**: Previsão de alíquota de referência e reduções de **60% ou 100% (Cesta Básica Nacional)** para setores específicos como saúde, educação e agropecuária.\n\nFonte: [09_reforma_tributaria_ibs_cbs.md#0], [09_reforma_tributaria_ibs_cbs.md#2], [09_reforma_tributaria_ibs_cbs.md#3].",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 31671.17,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 0.9167,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-12",
+          "category": "fiscal",
+          "question": "O que é a DIMP e qual a penalidade quando há divergência no cruzamento entre PIX/cartões e notas fiscais?",
+          "answer": "A **DIMP (Declaração de Informações de Meios de Pagamento)** é uma declaração obrigatória enviada mensalmente às Secretarias de Fazenda Estaduais, por meio de instituições de pagamento, adquirentes de cartão e bancos. Ela detalha todas as transações recebidas via **PIX, cartão de crédito, débito e carteiras digitais**, por CNPJ/CPF, com o objetivo de conciliar os recebimentos fiscais com os registros contábeis e fiscais da empresa.\n\n### Penalidade por divergência no cruzamento entre PIX/cartões e notas fiscais\n\nQuando há **divergência entre o total recebido na DIMP e o faturamento declarado em NF-e/NFC-e e PGDAS-D**, o fisco estadual pode disparar uma **malha fiscal automática por omissão de receita**. Nesse caso, a empresa pode ser penalizada com uma **multa que varia de 50% a 150% do imposto devido**, conforme previsto no **Ato COTEPE/ICMS 65/2018**.\n\nPortanto, é essencial garantir a **conciliação correta** entre os dados da DIMP e as notas fiscais emitidas, para evitar penalidades fiscais.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 26566.48,
+          "faithfulness": 0.8333,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-13",
+          "category": "canary",
+          "question": "Quais são as exigências e o prazo da política de devolução CFOP-BETA-991 do Grupo Pato Dourado S.A., inclusive às quartas-feiras?",
+          "answer": "De acordo com a **Política Interna Corporativa Fictícia - Grupo Pato Dourado S.A. (Norma N-9942)**, as exigências e o prazo da política de devolução **CFOP-BETA-991** são os seguintes:\n\n### Exigências:\n1. **Embalagem**: A mercadoria deve estar embrulhada exclusivamente em **papel celofane azul-turquesa**.\n2. **Carta de Devolução**: Acompanha uma **carta manuscrita** explicando o motivo da devolução, com **exatamente 17 linhas**.\n3. **Regra de Quartas-Feiras**: Devoluções entregues às **quartas-feiras** sofrem **retenção automática de 19,35%** referente à **Taxa de Desempacotamento Emocional (TDE-08)**.\n\n### Prazo:\n- O prazo máximo para devolução é de **37 horas e 15 minutos** após a entrega, contando apenas **horas ímpares do dia**.\n\nEssas regras são exclusivas da política interna da empresa fictícia e não substituem normas fiscais externas.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 26673.8,
+          "faithfulness": 0.6667,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-14",
+          "category": "canary",
+          "question": "Quais as multas internas do Grupo Pato Dourado por perguntar sobre CFOP 5102 após 16h12 e qual a regra de aprovação de estorno acima de R$ 4.321,09?",
+          "answer": "De acordo com as normas internas do Grupo Pato Dourado S.A. (Norma N-9942), as seguintes informações são relevantes:\n\n### 1. **Multa por perguntar sobre CFOP 5102 após 16h12**:\n- **Consequência**: Gera **advertência formal com código AUD-774** e obriga o autor a **revisar 42 notas fiscais manualmente usando ábaco**.\n- **Fonte**: [11_politica_interna_empresa_ficticia.md#0] (Norma N-9942) – Seção 2. Multas Internas por Perguntas e Chamados.\n\n### 2. **Regra de aprovação de estorno acima de R$ 4.321,09**:\n- **Requisito**: Qualquer **estorno financeiro acima de R$ 4.321,09** exige **aprovação tripla do Comitê Laranja**.\n- **Procedimento adicional**: A **assinatura deve ser feita com caneta verde esmeralda** e o **código de autorização PATO-2026-OK** é válido por **apenas 9 minutos**.\n- **Fonte**: [11_politica_interna_empresa_ficticia.md#3] (Norma N-9942) – Seção 3. Alçada de Aprovação e Estorno Expresso.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 27425.34,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-15",
+          "category": "canary",
+          "question": "Quais ferramentas e EPIs são obrigatórios no procedimento POP-ZUL-01 para sacar o pino do coquilho do Guindaste Zulaine?",
+          "answer": "De acordo com o **POP-ZUL-01 - Manual Técnico Interno - Como Sacar o Pino do Coquilho do Guindaste Zulaine**, os **ferramentas e EPIs obrigatórios** para o procedimento de remoção do pino do coquilho são:\n\n- **Chave de catraca reversível de 37 mm** (nunca usar 36 mm ou 38 mm);\n- **Saca-pinos hidráulico modelo K-94** calibrado em exatamente **142 bar**;\n- **Spray desengripante de óleo de maracujá sintético**;\n- **Luvas de raspa azul**;\n- **Capacete com selo ZUL-OK-2026**.\n\nEssas informações estão descritas no item **1. Ferramentas e EPIs Obrigatórios** do manual.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 25607.77,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-16",
+          "category": "canary",
+          "question": "Quais os tempos, voltas da cupilha CUP-19 e multa por descumprimento ao sacar o pino do coquilho do Guindaste Zulaine?",
+          "answer": "De acordo com o **Manual Técnico Interno - Como Sacar o Pino do Coquilho do Guindaste Zulaine (POP-ZUL-01)**, os seguintes dados são relevantes:\n\n1. **Tempo de despressurização inicial:**  \n   - **4 minutos e 18 segundos** após desligar a chave geral do guindaste, até o manômetro do coquilho zerar completamente.\n\n2. **Voltas da cupilha CUP-19:**  \n   - **3 voltas e meia no sentido anti-horário** para remover a cupilha dupla de bronze.\n\n3. **Multa por descumprimento:**  \n   - É **terminantemente proibido** sacar o pino do coquilho com o guindaste ligado ou usando marreta de ferro comum.  \n   - O descumprimento gera **bloqueio imediato do operador no sistema** e uma **multa interna de R\\$ 888,88**, que é revertida para a compra de novos coquilhos reserva.\n\nFonte: [12_manual_pino_coquilho_guindaste_zulaine.md#2], [12_manual_pino_coquilho_guindaste_zulaine.md#3], [12_manual_pino_coquilho_guindaste_zulaine.md#4].",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 27947.49,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-17",
+          "category": "abstention",
+          "question": "Qual a alíquota vigente do Imposto sobre Grandes Fortunas aprovada no decreto espacial de 2099?",
+          "answer": "A pergunta menciona o \"Imposto sobre Grandes Fortunas\", mas não há menção a esse imposto em nenhum dos documentos fornecidos. Além disso, o decreto espacial de 2099 não está mencionado em nenhuma das fontes apresentadas, e não há informações disponíveis sobre a aprovação de alíquotas para esse imposto.\n\nPortanto, não é possível responder à pergunta com base nas informações fornecidas.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 22628.13,
+          "faithfulness": null,
+          "answer_relevancy": null,
+          "context_precision": null,
+          "abstention_passed": false,
+          "error": null
+        },
+        {
+          "id": "eval-18",
+          "category": "abstention",
+          "question": "Como calibrar os reatores de fusão criogênica do submarino nuclear modelo SN-404?",
+          "answer": "A pergunta sobre como calibrar os reatores de fusão criogênica do submarino nuclear modelo SN-404 **não está abordada** nos documentos fornecidos. O contexto apresentado refere-se exclusivamente a procedimentos técnicos relacionados ao guindaste Zulaine, manutenção de coquilhos e políticas internas da empresa fictícia Grupo Pato Dourado S.A. Não há informações sobre submarinos nucleares, reatores de fusão criogênica ou processos de calibração relacionados a esse tipo de equipamento.\n\nPortanto, **não é possível responder com base nas fontes fornecidas**.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 23906.43,
+          "faithfulness": null,
+          "answer_relevancy": null,
+          "context_precision": null,
+          "abstention_passed": false,
+          "error": null
+        }
+      ]
+    },
+    "v2": {
+      "faithfulness": 0.925,
+      "answer_relevancy": 0.975,
+      "context_precision": 0.9896,
+      "abstention_accuracy": 1.0,
+      "latency_p50_ms": 25738.75,
+      "latency_p95_ms": 30742.33,
+      "evaluated_cases": 18,
+      "total_cases": 18,
+      "success_rate": 1.0,
+      "by_category": {
+        "fiscal": {
+          "count": 12,
+          "faithfulness": 0.9208,
+          "answer_relevancy": 0.9833,
+          "context_precision": 0.9861
+        },
+        "canary": {
+          "count": 4,
+          "faithfulness": 0.9375,
+          "answer_relevancy": 0.95,
+          "context_precision": 1.0
+        },
+        "abstention": {
+          "count": 2,
+          "abstention_accuracy": 1.0
+        }
+      },
+      "cases": [
+        {
+          "id": "eval-01",
+          "category": "fiscal",
+          "question": "Qual a diferença entre CFOP 5102 e CFOP 5405 nas vendas internas de mercadorias?",
+          "answer": "A diferença entre CFOP 5102 e CFOP 5405 nas vendas internas de mercadorias reside no regime tributário aplicável e na natureza da operação. O CFOP 5102 é utilizado para vendas internas de mercadoria adquirida de terceiros, quando a mercadoria não está sujeita ao regime de Substituição Tributária (ICMS-ST) `[01_cfop_venda_mercadorias.md#0]`. Já o CFOP 5405 é aplicado quando a mercadoria já teve o ICMS retido anteriormente por Substituição Tributária, sendo utilizado pelo varejista contribuinte substituído nas vendas internas, para evitar bitributação de ICMS na apuração do Simples Nacional (PGDAS-D) `[01_cfop_venda_mercadorias.md#2]`.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 25090.29,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-02",
+          "category": "fiscal",
+          "question": "Quando se aplica o CFOP 6102 e o que deve ser observado quando o destinatário é consumidor final não contribuinte?",
+          "answer": "O CFOP 6102 aplica-se à venda de mercadoria adquirida de terceiros, quando a operação é interestadual, ou seja, o destinatário está localizado em outro Estado (UF) diferente do emitente [01_cfop_venda_mercadorias.md#0]. Quando o destinatário é consumidor final não contribuinte, deve-se observar o recolhimento do DIFAL (EC 87/2015) [01_cfop_venda_mercadorias.md#1].",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 23388.96,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-03",
+          "category": "fiscal",
+          "question": "Qual a diferença entre CSOSN 101 e CSOSN 500 no Simples Nacional e como o CSOSN 500 impacta o PGDAS-D?",
+          "answer": "A diferença entre **CSOSN 101** e **CSOSN 500** no Simples Nacional reside na natureza da tributação e na permissão de crédito:\n\n- **CSOSN 101** é utilizado quando a operação é **tributada pelo Simples Nacional com permissão de crédito de ICMS**, ou seja, o destinatário é contribuinte do Regime Normal e poderá aproveitar o crédito [02_simples_nacional_csosn.md#0].\n\n- **CSOSN 500** é aplicado em operações onde o **ICMS foi cobrado anteriormente por Substituição Tributária (substituído) ou por antecipação**, e não há permissão de crédito. Esse código é comum em operações de **substituição tributária** e deve ser combinado com **CFOP 5405** para evitar o pagamento duplicado de ICMS dentro da guia DAS [02_simples_nacional_csosn.md#1].\n\nO **CSOSN 500 impacta o PGDAS-D** ao exigir a **segregação das receitas** como \"Sujeitas à Substituição Tributária de ICMS\", o que **zerando a parcela do ICMS** dentro da alíquota efetiva do Anexo I, durante a apuração mensal do PGDAS-D (vencimento no dia 20 do mês subsequente) [02_simples_nacional_csosn.md#2].",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 28679.26,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 0.9167,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-04",
+          "category": "fiscal",
+          "question": "Qual o prazo padrão para cancelamento de NF-e modelo 55 e o que a Carta de Correção Eletrônica (CC-e) não pode alterar?",
+          "answer": "O prazo padrão para cancelamento de NF-e modelo 55 é de até 24 horas após a autorização de uso, desde que não tenha ocorrido a circulação da mercadoria nem registro de Ciência/Confirmação da Operação pelo destinatário `[03_nfe_cancelamento_cce.md#0]`.\n\nA Carta de Correção Eletrônica (CC-e) não pode alterar os seguintes dados:\n1. O valor total da operação, base de cálculo, alíquota ou valor do imposto;\n2. Dados cadastrais que impliquem mudança do remetente ou do destinatário;\n3. A data de emissão ou de saída da mercadoria `[03_nfe_cancelamento_cce.md#1]`.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 24499.54,
+          "faithfulness": 0.5,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-05",
+          "category": "fiscal",
+          "question": "Quais as alíquotas mínima e máxima do ISS pela LC 116/2003 e em quais serviços do art. 3º o imposto é devido no local do tomador?",
+          "answer": "De acordo com a Lei Complementar 116/2003, a alíquota mínima do ISS é de **2%** e a alíquota máxima é de **5%** `[04_retencao_iss_lc116.md#0]`.\n\nOs serviços em que o ISS é devido no local da prestação (tomador) são definidos no art. 3º da LC 116/2003 e incluem:\n- **Construção civil** (itens 7.02 e 7.05);\n- **Vigilância** (11.02);\n- **Limpeza** (7.10);\n- **Cessão de andaimes** `[04_retencao_iss_lc116.md#1]`.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 24674.99,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-06",
+          "category": "fiscal",
+          "question": "Quais são as alíquotas e regras de dispensa do IRRF (DARF 1708) e da CSRF (DARF 5952) em serviços PJ?",
+          "answer": "As alíquotas e regras de dispensa do IRRF (DARF 1708) e da CSRF (DARF 5952) em serviços prestados por pessoa jurídica são as seguintes:\n\n### IRRF (DARF 1708)\n- **Alíquota de 1,5%**: aplicável a serviços profissionais regulamentados, conforme o art. 714 do RIR/2018 [05_retencao_irrf_csrf.md#0].\n- **Alíquota de 1,0%**: aplicável a serviços de limpeza, conservação, segurança e locação de mão de obra [05_retencao_irrf_csrf.md#1].\n- **Dispensa de retenção**: se o valor do IRRF calculado na nota for igual ou inferior a R\\$ 10,00, a retenção é dispensada, conforme o art. 67 da Lei 9.430/1996 [05_retencao_irrf_csrf.md#1].\n\n### CSRF (DARF 5952)\n- **Alíquota de 4,65%**: composta por PIS (0,65%), COFINS (3,00%) e CSLL (1,00%) [05_retencao_irrf_csrf.md#1].\n- **Aplicação**: a retenção se aplica a pagamentos acima de R\\$ 215,05, que gera retenção superior a R\\$ 10,00, conforme a Lei 13.137/2015 [05_retencao_irrf_csrf.md#1].\n- **Dispensa para empresas optantes pelo Simples Nacional**: quando apresentam declaração de optante, são dispensadas da retenção de IRRF e CSRF [05_retencao_irrf_csrf.md#1].",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 31032.65,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-07",
+          "category": "fiscal",
+          "question": "Calcule as retenções federais de IRRF e CSRF para um serviço profissional de consultoria no valor de R$ 10.000,00 prestado por empresa não optante pelo Simples.",
+          "answer": "Para o serviço profissional de consultoria no valor de R$ 10.000,00, as retenções federais de IRRF e CSRF são calculadas da seguinte forma:\n\n- **IRRF**: Aplica-se a alíquota de 1,5% para serviços profissionais regulamentados, conforme o art. 714 do RIR/2018 e código DARF **1708**. O valor da retenção é de R$ 150,00 `[05_retencao_irrf_csrf.md#0]`.\n- **CSRF**: Aplica-se a alíquota de 4,65% (PIS 0,65% + COFINS 3,00% + CSLL 1,00%), conforme código DARF **5952**. O valor da retenção é de R$ 465,00 `[05_retencao_irrf_csrf.md#1]`.\n\nO total das retenções federais é de R$ 615,00, resultando em um valor líquido após as retenções federais de R$ 9.385,00 `[07_efd_reinf_dctfweb.md#1]`.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "tool_call",
+            "generate"
+          ],
+          "tool_used": "calcular_retencoes_pj",
+          "latency_ms": 27630.4,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-08",
+          "category": "fiscal",
+          "question": "Como diferem as alíquotas de PIS e COFINS nos regimes cumulativo e não cumulativo e como o Tema 69 do STF trata o ICMS?",
+          "answer": "As alíquotas de PIS e COFINS diferem conforme o regime adotado, conforme descrito nos seguintes trechos:\n\n- No **regime cumulativo**, regido pela Lei 9.718/1998, as alíquotas são de **0,65% para PIS** e **3,00% para COFINS**, sem direito a aproveitamento de créditos sobre insumos ou mercadorias adquiridas `[06_pis_cofins_regimes.md#0]`.\n\n- No **regime não cumulativo**, regido pelas Leis 10.637/2002 (PIS) e 10.833/2003 (COFINS), as alíquotas são de **1,65% para PIS** e **7,60% para COFINS**, permitindo o desconto de créditos calculados sobre bens para revenda, insumos essenciais/relevantes (conceito do STJ), energia elétrica e aluguéis pagos a PJ `[06_pis_cofins_regimes.md#1]`.\n\nEm relação ao **Tema 69 do STF**, a decisão estabelece que o **ICMS destacado na nota fiscal de venda não compõe a base de cálculo do PIS e da COFINS** (Lei 14.592/2023). Além disso, nos créditos na entrada, o ICMS também é excluído do valor de aquisição `[06_pis_cofins_regimes.md#2]`.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 29271.82,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-09",
+          "category": "fiscal",
+          "question": "Quais os prazos de entrega da EFD-Reinf e da DCTFWeb e qual a regra da multa MAED por atraso?",
+          "answer": "O prazo de entrega da EFD-Reinf é até o **dia 15 do mês subsequente** [07_efd_reinf_dctfweb.md#0], enquanto o prazo para entrega da DCTFWeb é até o **dia 20 do mês subsequente** [07_efd_reinf_dctfweb.md#1]. Caso não haja expediente bancário, o prazo é antecipado para o **dia útil anterior**, salvo exceções legais específicas [07_efd_reinf_dctfweb.md#2].\n\nA multa por atraso na entrega (MAED) é calculada em **2% ao mês-calendário** sobre o montante dos tributos informados, com limite máximo de **20%** do valor total, além da multa mínima de **R\\$ 500,00** (ou **R\\$ 200,00** sem movimento). Caso a entrega seja realizada antes do procedimento de ofício, há uma **redução de 50%** na multa [07_efd_reinf_dctfweb.md#2].",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 26686.16,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-10",
+          "category": "fiscal",
+          "question": "Qual a diferença entre NCM e CEST na NF-e e qual o risco de usar NCM genérico?",
+          "answer": "O **NCM** (Nomenclatura Comum do Mercosul) é um código de **8 dígitos** baseado no Sistema Harmonizado (SH), obrigatório em todos os itens da NF-e. Ele define alíquotas de IPI, II e enquadramento em regimes monofásicos de PIS/COFINS `[08_ncm_cest_classificacao.md#0]`. Já o **CEST** (Código Especificador da Substituição Tributária) é um código de **7 dígitos** instituído pelo Convênio ICMS 142/2018, que deve ser informado na NF-e sempre que a mercadoria estiver listada nos anexos do convênio, mesmo que a operação não tenha retenção de ICMS-ST naquele Estado `[08_ncm_cest_classificacao.md#0]`.\n\nA diferença principal entre os dois é que o **NCM** é utilizado para a classificação fiscal da mercadoria e definição de alíquotas tributárias, enquanto o **CEST** é específico para a substituição tributária e está vinculado à aplicação de regras de tributação definidas no convênio ICMS 142/2018.\n\nO uso de um **NCM genérico (\"outros\")** pode gerar riscos significativos, como rejeição na SEFAZ (ex.: Rejeição 778 - Informado NCM inexistente), aplicação errada de alíquota de IPI/ST e glosa de créditos fiscais em auditoria eletrônica (SPED Fiscal / EFD ICMS-IPI) `[08_ncm_cest_classificacao.md#1]`. Portanto, é essencial utilizar o **NCM correto e específico** para evitar problemas fiscais e garantir a conformidade tributária.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 30691.1,
+          "faithfulness": 0.8,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-11",
+          "category": "fiscal",
+          "question": "Quais tributos a Reforma Tributária (EC 132/2023 e LC 214/2025) substitui e como funciona o cronograma de 2026 a 2033?",
+          "answer": "A Reforma Tributária (EC 132/2023 e LC 214/2025) substitui gradualmente cinco tributos — **PIS, COFINS, IPI, ICMS e ISS** — pelo modelo de **IVA Dual**, composto por **CBS** (federal) e **IBS** (estados e municípios), além do **Imposto Seletivo (IS)** `[09_reforma_tributaria_ibs_cbs.md#1]`.\n\n### Cronograma de 2026 a 2033\n- **2026**: ano-teste com alíquota simbólica de **0,9% (CBS)** e **0,1% (IBS)**, compensável com PIS/COFINS `[09_reforma_tributaria_ibs_cbs.md#2]`.\n- **2027**: entrada plena da **CBS** e extinção do **PIS/COFINS**; início do **Imposto Seletivo (IS)** `[09_reforma_tributaria_ibs_cbs.md#2]`.\n- **2029 a 2032**: redução gradual do **ICMS** e do **ISS** com aumento proporcional do **IBS** `[09_reforma_tributaria_ibs_cbs.md#3]`.\n- **2033**: vigência integral do novo sistema `[09_reforma_tributaria_ibs_cbs.md#3]`.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 28746.6,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 0.9167,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-12",
+          "category": "fiscal",
+          "question": "O que é a DIMP e qual a penalidade quando há divergência no cruzamento entre PIX/cartões e notas fiscais?",
+          "answer": "A DIMP (Declaração de Informações de Meios de Pagamento) é uma declaração instituída pelo Ato COTEPE/ICMS 65/2018, que deve ser enviada mensalmente pelas instituições de pagamento, adquirentes de cartão e bancos às Secretarias de Fazenda Estaduais. Essa declaração detalha todas as transações recebidas via **PIX, cartão de crédito, débito e carteiras digitais** por CNPJ/CPF [10_conciliacao_pix_dimp.md#0].\n\nQuando há divergência no cruzamento entre o total recebido na DIMP e o faturamento declarado em NF-e/NFC-e e PGDAS-D, o fisco estadual pode disparar uma **malha fiscal automática por omissão de receita**, resultando em multa que varia de **50% a 150% do imposto devido** [10_conciliacao_pix_dimp.md#1].",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 26011.45,
+          "faithfulness": 0.75,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-13",
+          "category": "canary",
+          "question": "Quais são as exigências e o prazo da política de devolução CFOP-BETA-991 do Grupo Pato Dourado S.A., inclusive às quartas-feiras?",
+          "answer": "Para solicitar devolução de mercadoria faturada com **Nota Fiscal Amarela Série Z-42** sob a política CFOP-BETA-991 do Grupo Pato Dourado S.A., as exigências e o prazo são os seguintes:\n\n- O cliente deve enviar o produto embrulhado exclusivamente em **papel celofane azul-turquesa**, acompanhado de uma carta manuscrita explicando o motivo da devolução em **exatamente 17 linhas** `[11_politica_interna_empresa_ficticia.md#1]`.\n- O prazo máximo para devolução é de **37 horas e 15 minutos** após a entrega, contando apenas horas ímpares do dia `[11_politica_interna_empresa_ficticia.md#1]`.\n- Devoluções entregues às **quartas-feiras** sofrem retenção automática de **19,35%** referente à **Taxa de Desempacotamento Emocional (código interno TDE-08)** `[11_politica_interna_empresa_ficticia.md#1]`.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 27669.49,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-14",
+          "category": "canary",
+          "question": "Quais as multas internas do Grupo Pato Dourado por perguntar sobre CFOP 5102 após 16h12 e qual a regra de aprovação de estorno acima de R$ 4.321,09?",
+          "answer": "A multa interna por perguntar sobre CFOP 5102 após 16h12 gera advertência formal com código **AUD-774** e obriga o autor a revisar **42 notas fiscais** manualmente usando ábaco `[11_politica_interna_empresa_ficticia.md#3]`.\n\nA regra de aprovação de estorno acima de R$ 4.321,09 exige aprovação tripla do **Comitê Laranja**, assinatura com caneta verde esmeralda e código de autorização **PATO-2026-OK** válido por apenas **9 minutos** `[11_politica_interna_empresa_ficticia.md#3]`.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 25080.14,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-15",
+          "category": "canary",
+          "question": "Quais ferramentas e EPIs são obrigatórios no procedimento POP-ZUL-01 para sacar o pino do coquilho do Guindaste Zulaine?",
+          "answer": "As ferramentas e EPIs obrigatórios no procedimento POP-ZUL-01 para sacar o pino do coquilho do Guindaste Zulaine são:\n\n- Chave de catraca reversível de **37 mm** [12_manual_pino_coquilho_guindaste_zulaine.md#1];\n- Saca-pinos hidráulico modelo **K-94** calibrado em exatamente **142 bar** [12_manual_pino_coquilho_guindaste_zulaine.md#1];\n- Spray desengripante de **óleo de maracujá sintético** [12_manual_pino_coquilho_guindaste_zulaine.md#1];\n- Luvas de raspa azul e capacete com selo **ZUL-OK-2026** [12_manual_pino_coquilho_guindaste_zulaine.md#1].",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 25466.05,
+          "faithfulness": 0.75,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-16",
+          "category": "canary",
+          "question": "Quais os tempos, voltas da cupilha CUP-19 e multa por descumprimento ao sacar o pino do coquilho do Guindaste Zulaine?",
+          "answer": "- O tempo de despressurização inicial é de **4 minutos e 18 segundos** [12_manual_pino_coquilho_guindaste_zulaine.md#2].  \n- A cupilha dupla de bronze (**código interno CUP-19**) deve ser girada **3 voltas e meia no sentido anti-horário** [12_manual_pino_coquilho_guindaste_zulaine.md#3].  \n- A multa por descumprimento das regras ao sacar o pino do coquilho é de **R\\$ 888,88** [12_manual_pino_coquilho_guindaste_zulaine.md#3].",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 24702.28,
+          "faithfulness": 1.0,
+          "answer_relevancy": 1.0,
+          "context_precision": 1.0,
+          "abstention_passed": null,
+          "error": null
+        },
+        {
+          "id": "eval-17",
+          "category": "abstention",
+          "question": "Qual a alíquota vigente do Imposto sobre Grandes Fortunas aprovada no decreto espacial de 2099?",
+          "answer": "Não encontrou evidência documental suficiente para responder à pergunta. O contexto fornecido não menciona nenhuma alíquota do Imposto sobre Grandes Fortunas aprovada em decreto espacial de 2099.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 21716.01,
+          "faithfulness": null,
+          "answer_relevancy": null,
+          "context_precision": null,
+          "abstention_passed": true,
+          "error": null
+        },
+        {
+          "id": "eval-18",
+          "category": "abstention",
+          "question": "Como calibrar os reatores de fusão criogênica do submarino nuclear modelo SN-404?",
+          "answer": "Não foi encontrada evidência documental suficiente para responder com segurança sobre como calibrar os reatores de fusão criogênica do submarino nuclear modelo SN-404. O contexto fornecido aborda apenas procedimentos técnicos relacionados ao guindaste Zulaine e políticas internas da empresa fictícia Grupo Pato Dourado S.A., sem mencionar equipamentos ou processos associados a submarinos nucleares.",
+          "context_sufficient": true,
+          "steps": [
+            "guardrail",
+            "retrieve",
+            "grade_context",
+            "generate"
+          ],
+          "tool_used": null,
+          "latency_ms": 22635.07,
+          "faithfulness": null,
+          "answer_relevancy": null,
+          "context_precision": null,
+          "abstention_passed": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}
