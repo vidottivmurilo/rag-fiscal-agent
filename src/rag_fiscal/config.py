@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     aws_secret_name: str = "rag-fiscal/config"
     use_secrets_manager: bool = False
 
+    # Worker SQS/S3/DLQ (Dia 3)
+    worker_poll_wait_seconds: int = 10
+    worker_visibility_timeout: int = 30
+    worker_max_receive_count: int = 3
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
