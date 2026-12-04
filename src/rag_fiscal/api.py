@@ -54,6 +54,8 @@ class QueryResponse(BaseModel):
     prompt_version: str = "v2"
     tool_used: str | None = None
     requery_count: int = 0
+    trace_id: str | None = None
+    timings_ms: dict[str, float] | None = None
 
 
 class DocumentUploadResponse(BaseModel):
@@ -115,6 +117,8 @@ def query_rag(payload: QueryRequest) -> QueryResponse:
         prompt_version=str(result.get("prompt_version") or settings.prompt_version),
         tool_used=result.get("tool_name"),
         requery_count=int(result.get("requery_count", 0)),
+        trace_id=result.get("trace_id"),
+        timings_ms=result.get("node_timings"),
     )
 
 

@@ -18,6 +18,7 @@ dependencies = [
     "mcp>=1.2.0",
     "langchain-core>=0.3.0",
     "deepeval>=2.0.0",
+    "langfuse>=2.50.0,<3.0.0",
 ]
 
 [dependency-groups]

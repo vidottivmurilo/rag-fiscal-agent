@@ -1,18 +1,30 @@
 from __future__ import annotations
 
+import contextvars
 import re
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import TypedDict
+from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from rag_fiscal.config import settings
-from rag_fiscal.ollama_client import chat_completion
+from rag_fiscal.observability import BaseTraceManager, NullTraceManager, create_trace_manager
+from rag_fiscal.ollama_client import chat_completion_with_metadata
 from rag_fiscal.prompts import load_prompt_pair
 from rag_fiscal.retrieval import HybridSearchHit, hybrid_search_with_timings
 from rag_fiscal.tools import detect_and_run_tool, should_call_tool
+
+_NULL_TRACE = NullTraceManager()
+_CURRENT_TRACE: contextvars.ContextVar[BaseTraceManager | None] = contextvars.ContextVar(
+    "rag_current_trace",
+    default=None,
+)
+
+
+def _get_trace() -> BaseTraceManager:
+    return _CURRENT_TRACE.get() or _NULL_TRACE
 
 INJECTION_PATTERNS = (
     re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions", re.IGNORECASE),
@@ -44,8 +56,60 @@ class RagState(TypedDict, total=False):
     tool_name: str | None
     tool_output: str | None
     node_timings: dict[str, float]
+    trace_id: str | None
     answer: str
     steps: list[str]
+
+
+class _TracedGraph:
+    """Wrapper fail-safe que abre e finaliza o trace Langfuse por invocação do StateGraph."""
+
+    def __init__(
+        self,
+        compiled: Any,
+        *,
+        default_prompt_version: str,
+        trace_factory: Callable[..., BaseTraceManager],
+    ) -> None:
+        self._compiled = compiled
+        self._default_prompt_version = default_prompt_version
+        self._trace_factory = trace_factory
+
+    def invoke(self, input_state: dict[str, Any], *args: Any, **kwargs: Any) -> dict[str, Any]:
+        question = str(input_state.get("question", ""))
+        top_k = int(input_state.get("top_k", 4))
+        prompt_ver = str(input_state.get("prompt_version") or self._default_prompt_version)
+
+        trace = self._trace_factory(
+            question=question,
+            top_k=top_k,
+            prompt_version=prompt_ver,
+        )
+        token = _CURRENT_TRACE.set(trace)
+        out: dict[str, Any] | None = None
+        try:
+            out = self._compiled.invoke(input_state, *args, **kwargs)
+            out["trace_id"] = trace.trace_id
+            return out
+        finally:
+            try:
+                if out is not None:
+                    trace.finish(
+                        output={"answer": out.get("answer", "")},
+                        metadata={
+                            "steps": out.get("steps", []),
+                            "node_timings": out.get("node_timings", {}),
+                            "tool_used": out.get("tool_name"),
+                            "requery_count": out.get("requery_count", 0),
+                        },
+                    )
+                else:
+                    trace.finish()
+            finally:
+                _CURRENT_TRACE.reset(token)
+
+    def __getattr__(self, item: str) -> Any:
+        return getattr(self._compiled, item)
 
 
 def _check_guardrail(question: str) -> tuple[bool, str]:
@@ -93,19 +157,29 @@ def build_rag_graph(
     max_requeries: int | None = None,
     requery_fn: Callable[[str], str] | None = None,
     prompts_dir: Path | None = None,
-):
-    """Monta e compila o StateGraph do agente RAG com tools/MCP, prompts versionados e re-query."""
-    generate_fn = llm_fn or chat_completion
+    trace_factory: Callable[..., BaseTraceManager] | None = None,
+) -> _TracedGraph:
+    """Monta e compila o StateGraph do agente RAG com tools/MCP, prompts versionados e tracing."""
     default_prompt_version = prompt_version or settings.prompt_version
     resolved_enable_requery = (retriever is None) if enable_requery is None else enable_requery
     resolved_max_requeries = settings.max_requeries if max_requeries is None else max_requeries
+    active_trace_factory = trace_factory or create_trace_manager
 
     def guardrail_node(state: RagState) -> RagState:
         t0 = time.perf_counter()
-        blocked, reason = _check_guardrail(state.get("question", ""))
+        question = state.get("question", "")
+        blocked, reason = _check_guardrail(question)
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         steps = [*state.get("steps", []), "guardrail"]
         timings = dict(state.get("node_timings") or {})
-        timings["guardrail_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        timings["guardrail_ms"] = elapsed_ms
+
+        _get_trace().record_span(
+            "guardrail",
+            input_data={"question": question},
+            output_data={"blocked": blocked, "reason": reason},
+            duration_ms=elapsed_ms,
+        )
         return {
             "blocked": blocked,
             "block_reason": reason,
@@ -128,23 +202,55 @@ def build_rag_graph(
         if retriever is None:
             result = hybrid_search_with_timings(query, limit=top_k)
             hits = result.hits
-            timings["retrieval_ms"] = round(
-                timings.get("retrieval_ms", 0.0) + result.retrieval_ms, 2
-            )
-            timings["rerank_ms"] = round(timings.get("rerank_ms", 0.0) + result.rerank_ms, 2)
+            step_retrieval_ms = round(result.retrieval_ms, 2)
+            step_rerank_ms = round(result.rerank_ms, 2)
         else:
             t0 = time.perf_counter()
             hits = retriever(query, top_k)
-            timings["retrieval_ms"] = round(
-                timings.get("retrieval_ms", 0.0) + (time.perf_counter() - t0) * 1000.0, 2
+            step_retrieval_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            step_rerank_ms = 0.0
+
+        timings["retrieval_ms"] = round(timings.get("retrieval_ms", 0.0) + step_retrieval_ms, 2)
+        if retriever is None:
+            timings["rerank_ms"] = round(timings.get("rerank_ms", 0.0) + step_rerank_ms, 2)
+
+        trace = _get_trace()
+        trace.record_span(
+            "retrieve",
+            input_data={"query": query, "top_k": top_k},
+            output_data={"hits_count": len(hits), "sources": [h.source for h in hits]},
+            metadata={"retrieval_ms": step_retrieval_ms, "rerank_ms": step_rerank_ms},
+            duration_ms=step_retrieval_ms + step_rerank_ms,
+        )
+        trace.record_span(
+            "hybrid-retrieval",
+            input_data={"query": query, "top_k": top_k},
+            output_data={"hits_count": len(hits)},
+            duration_ms=step_retrieval_ms,
+        )
+        if step_rerank_ms > 0:
+            trace.record_span(
+                "cross-encoder-rerank",
+                input_data={"query": query, "top_k": top_k},
+                output_data={"hits_count": len(hits)},
+                duration_ms=step_rerank_ms,
             )
 
         steps = [*state.get("steps", []), "retrieve"]
         return {"hits": hits, "steps": steps, "node_timings": timings}
 
     def grade_context_node(state: RagState) -> RagState:
+        t0 = time.perf_counter()
         sufficient = _has_sufficient_context(state.get("hits", []))
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         steps = [*state.get("steps", []), "grade_context"]
+
+        _get_trace().record_span(
+            "grade_context",
+            input_data={"hits_count": len(state.get("hits", []))},
+            output_data={"context_sufficient": sufficient},
+            duration_ms=elapsed_ms,
+        )
         return {"context_sufficient": sufficient, "steps": steps}
 
     def route_after_grade(state: RagState) -> str:
@@ -167,14 +273,21 @@ def build_rag_graph(
         else:
             new_query = _expand_fiscal_query(current_query, state["question"])
 
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        next_count = int(state.get("requery_count", 0)) + 1
         steps = [*state.get("steps", []), "requery"]
         timings = dict(state.get("node_timings") or {})
-        timings["requery_ms"] = round(
-            timings.get("requery_ms", 0.0) + (time.perf_counter() - t0) * 1000.0, 2
+        timings["requery_ms"] = round(timings.get("requery_ms", 0.0) + elapsed_ms, 2)
+
+        _get_trace().record_span(
+            "requery",
+            input_data={"query": current_query},
+            output_data={"retrieval_query": new_query, "requery_count": next_count},
+            duration_ms=elapsed_ms,
         )
         return {
             "retrieval_query": new_query,
-            "requery_count": int(state.get("requery_count", 0)) + 1,
+            "requery_count": next_count,
             "steps": steps,
             "node_timings": timings,
         }
@@ -182,9 +295,17 @@ def build_rag_graph(
     def tool_call_node(state: RagState) -> RagState:
         t0 = time.perf_counter()
         execution = detect_and_run_tool(state["question"])
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         steps = [*state.get("steps", []), "tool_call"]
         timings = dict(state.get("node_timings") or {})
-        timings["tool_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        timings["tool_ms"] = elapsed_ms
+
+        _get_trace().record_span(
+            "tool_call",
+            input_data={"question": state["question"]},
+            output_data={"tool_name": execution.tool_name if execution else None},
+            duration_ms=elapsed_ms,
+        )
         if execution is None:
             return {"steps": steps, "node_timings": timings}
         return {
@@ -215,10 +336,34 @@ def build_rag_graph(
             {"role": "system", "content": pair.system_prompt},
             {"role": "user", "content": user_content},
         ]
-        answer = generate_fn(messages)
+
+        if llm_fn is not None:
+            answer = llm_fn(messages)
+            model_name = "custom-llm"
+            prompt_tokens = 0
+            completion_tokens = 0
+        else:
+            completion = chat_completion_with_metadata(messages)
+            answer = completion.content
+            model_name = completion.model
+            prompt_tokens = completion.prompt_tokens
+            completion_tokens = completion.completion_tokens
+
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         steps = [*state.get("steps", []), "generate"]
         timings = dict(state.get("node_timings") or {})
-        timings["generate_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        timings["generate_ms"] = elapsed_ms
+
+        _get_trace().record_generation(
+            "generate",
+            model=model_name,
+            input_data=messages,
+            output_data=answer,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            metadata={"prompt_version": pair.version},
+            duration_ms=elapsed_ms,
+        )
         return {
             "answer": answer,
             "prompt_version": pair.version,
@@ -227,10 +372,19 @@ def build_rag_graph(
         }
 
     def refuse_node(state: RagState) -> RagState:
+        t0 = time.perf_counter()
         reason = state.get("block_reason") or (
             "Não encontrei evidência suficiente nos documentos indexados para responder com segurança."
         )
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         steps = [*state.get("steps", []), "refuse"]
+
+        _get_trace().record_span(
+            "refuse",
+            input_data={"blocked": bool(state.get("blocked"))},
+            output_data={"answer": reason},
+            duration_ms=elapsed_ms,
+        )
         return {
             "answer": reason,
             "prompt_version": state.get("prompt_version") or default_prompt_version,
@@ -268,4 +422,9 @@ def build_rag_graph(
     graph.add_edge("generate", END)
     graph.add_edge("refuse", END)
 
-    return graph.compile()
+    compiled = graph.compile()
+    return _TracedGraph(
+        compiled,
+        default_prompt_version=default_prompt_version,
+        trace_factory=active_trace_factory,
+    )

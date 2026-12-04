@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     prompt_version: str = "v2"
     max_requeries: int = 1
 
+    # Observabilidade Langfuse (Dia 11)
+    langfuse_enabled: bool = False
+    langfuse_host: str = "http://localhost:3000"
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
