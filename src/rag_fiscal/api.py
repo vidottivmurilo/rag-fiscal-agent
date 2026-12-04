@@ -3,7 +3,7 @@ import logging
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -32,6 +32,7 @@ _rag_graph = build_rag_graph()
 class QueryRequest(BaseModel):
     question: str = Field(..., min_length=1, description="Pergunta fiscal ou operacional")
     top_k: int = Field(default=4, ge=1, le=10)
+    prompt_version: Literal["v1", "v2"] | None = None
 
 
 class SourceItem(BaseModel):
@@ -50,6 +51,9 @@ class QueryResponse(BaseModel):
     context_sufficient: bool
     steps: list[str]
     sources: list[SourceItem]
+    prompt_version: str = "v2"
+    tool_used: str | None = None
+    requery_count: int = 0
 
 
 class DocumentUploadResponse(BaseModel):
@@ -78,7 +82,15 @@ def health() -> dict[str, str]:
 
 @app.post("/query", response_model=QueryResponse)
 def query_rag(payload: QueryRequest) -> QueryResponse:
-    result = _rag_graph.invoke({"question": payload.question, "top_k": payload.top_k, "steps": []})
+    graph_input: dict[str, object] = {
+        "question": payload.question,
+        "top_k": payload.top_k,
+        "steps": [],
+    }
+    if payload.prompt_version is not None:
+        graph_input["prompt_version"] = payload.prompt_version
+
+    result = _rag_graph.invoke(graph_input)
     hits = result.get("hits", [])
 
     sources = [
@@ -100,6 +112,9 @@ def query_rag(payload: QueryRequest) -> QueryResponse:
         context_sufficient=bool(result.get("context_sufficient", False)),
         steps=result.get("steps", []),
         sources=sources,
+        prompt_version=str(result.get("prompt_version") or settings.prompt_version),
+        tool_used=result.get("tool_name"),
+        requery_count=int(result.get("requery_count", 0)),
     )
 
 

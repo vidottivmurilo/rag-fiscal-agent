@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     rerank_candidate_pool: int = 20
     rerank_fallback_to_rrf: bool = False
 
+    # Prompts e LangGraph Agent (Dia 8)
+    prompt_version: str = "v2"
+    max_requeries: int = 1
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
