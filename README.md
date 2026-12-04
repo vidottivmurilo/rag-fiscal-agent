@@ -219,6 +219,7 @@ Todos os valores abaixo foram medidos diretamente contra a infraestrutura local 
 
 - **Thresholds calibrados no `pytest` (`EVAL_THRESHOLDS`):** `faithfulness >= 0.85`, `answer_relevancy >= 0.88`, `context_precision >= 0.90`, `abstention_accuracy >= 1.00`.
 - **Ganho da `v2`:** `+0.0274` em `Faithfulness`, `100%` (`1.0000`) de `Abstention Accuracy`, média global superior (`0.9632` vs `0.9561`) e latência `p50` **14,4% menor** (`25738.75 ms` vs `30076.99 ms`).
+- **Trade-off da `v2`:** `Answer Relevancy` caiu `-0.0062` (`0.9812` → `0.9750`), ainda acima do threshold de `0.88`; `Context Precision` ficou estável (`+0.0000`, `0.9896`).
 
 ---
 
