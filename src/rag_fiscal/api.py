@@ -41,6 +41,7 @@ class SourceItem(BaseModel):
     rrf_score: float
     vector_score: float | None = None
     lexical_score: float | None = None
+    rerank_score: float | None = None
     excerpt: str
 
 
@@ -88,6 +89,7 @@ def query_rag(payload: QueryRequest) -> QueryResponse:
             rrf_score=round(h.rrf_score, 6),
             vector_score=round(h.vector_score, 4) if h.vector_score is not None else None,
             lexical_score=round(h.lexical_score, 4) if h.lexical_score is not None else None,
+            rerank_score=round(h.rerank_score, 4) if h.rerank_score is not None else None,
             excerpt=h.content[:220],
         )
         for h in hits
